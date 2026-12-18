@@ -1,0 +1,1286 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0b3a6e">
+<title>Checklist Condutores – Iperó SP</title>
+<style>
+  :root {
+    --azul: #0b3a6e; --azul-2: #134f91; --azul-claro: #e8f0fa;
+    --verde: #1b7f3b; --verde-claro: #e3f4e8;
+    --vermelho: #c62828; --vermelho-claro: #fdeaea;
+    --amarelo-claro: #fff6d6; --cinza: #5d6b7a; --borda: #d5dde6; --fundo: #f1f4f8;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; }
+  body { font-family: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif; background: var(--fundo); color: #1c2733; font-size: 16px; line-height: 1.4; }
+  button, input, select, textarea { font: inherit; color: inherit; }
+  button { cursor: pointer; }
+  [hidden] { display: none !important; }
+
+  /* Topo */
+  .topo { background: var(--azul); color: #fff; position: sticky; top: 0; z-index: 20; box-shadow: 0 2px 6px rgba(0,0,0,.2); }
+  .topo-in { max-width: 980px; margin: 0 auto; padding: 10px 14px; display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+  .marca { display: flex; align-items: center; gap: 10px; }
+  .marca svg { width: 40px; height: 40px; flex: none; }
+  .marca b { display: block; font-size: 18px; letter-spacing: .5px; }
+  .marca small { display: block; font-size: 12px; color: #c4d6ee; }
+  nav { display: flex; gap: 6px; }
+  nav button { background: var(--azul-2); border: 0; color: #fff; padding: 9px 14px; border-radius: 8px; font-weight: 600; font-size: 14px; }
+  nav button.ativo { background: #fff; color: var(--azul); }
+  .faixa { font-size: 13px; text-align: center; padding: 5px 10px; }
+  .faixa.local { background: #fff3c4; color: #6b4f00; }
+  .faixa.pendente { background: #ffe0b2; color: #7a3a00; }
+  .faixa.ok { display: none; }
+
+  main { max-width: 980px; margin: 0 auto; padding: 16px 12px 120px; }
+  body.modo-hist main { max-width: none; }
+  .card { background: #fff; border: 1px solid var(--borda); border-radius: 12px; padding: 16px; margin-bottom: 14px; }
+  .card h2 { margin: 0 0 12px; font-size: 17px; color: var(--azul); }
+  .grade { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 12px; }
+  label.campo { display: block; }
+  label.campo > span { display: block; font-size: 12px; font-weight: 700; text-transform: uppercase; color: var(--cinza); margin-bottom: 4px; }
+  input[type=text], input[type=password], input[type=date], input[type=month], select, textarea {
+    width: 100%; padding: 11px 12px; border: 1px solid var(--borda); border-radius: 8px; background: #f8fafc; min-height: 46px;
+  }
+  textarea { min-height: 80px; resize: vertical; }
+  input:focus, select:focus, textarea:focus { outline: 2px solid var(--azul-2); outline-offset: 0; background: #fff; }
+  .seg { display: flex; border: 1px solid var(--borda); border-radius: 8px; overflow: hidden; min-height: 46px; }
+  .seg button { flex: 1; border: 0; background: #f8fafc; font-weight: 600; }
+  .seg button + button { border-left: 1px solid var(--borda); }
+  .seg button.ativo { background: var(--azul); color: #fff; }
+
+  /* Itens */
+  .barra-itens { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 10px; }
+  .progresso { flex: 1; min-width: 180px; }
+  .progresso .txt { font-size: 13px; color: var(--cinza); margin-bottom: 4px; }
+  .progresso .trilho { height: 8px; background: #e4e9ef; border-radius: 4px; overflow: hidden; }
+  .progresso .enchido { height: 100%; width: 0; background: var(--verde); transition: width .2s; }
+  .btn-sec { background: var(--azul-claro); color: var(--azul); border: 1px solid #c7d8ee; border-radius: 8px; padding: 10px 14px; font-weight: 600; font-size: 14px; }
+  .item { border-top: 1px solid #edf1f5; padding: 10px 0; }
+  .item:first-child { border-top: 0; }
+  .item-linha { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+  .item-nome { display: flex; gap: 8px; align-items: baseline; font-weight: 600; font-size: 15px; }
+  .item-nome .num { color: var(--cinza); font-size: 12px; min-width: 20px; font-variant-numeric: tabular-nums; }
+  .opcoes { display: flex; gap: 6px; flex: none; }
+  .opcoes button { width: 62px; height: 44px; border-radius: 8px; border: 2px solid var(--borda); background: #fff; font-weight: 800; font-size: 15px; color: var(--cinza); }
+  .opcoes button.c.marcado { background: var(--verde); border-color: var(--verde); color: #fff; }
+  .opcoes button.nc.marcado { background: var(--vermelho); border-color: var(--vermelho); color: #fff; }
+  .item.faltando { background: var(--amarelo-claro); border-radius: 8px; padding-left: 8px; padding-right: 8px; }
+  .item .obs-nc { margin-top: 8px; }
+  .item .obs-nc textarea { min-height: 58px; border-color: #f0b4b4; background: var(--vermelho-claro); }
+  .legenda { font-size: 13px; color: var(--cinza); margin-top: 8px; }
+
+  .enviar { position: fixed; left: 0; right: 0; bottom: 0; background: rgba(255,255,255,.96); border-top: 1px solid var(--borda); padding: 10px 12px; z-index: 15; }
+  .enviar-in { max-width: 980px; margin: 0 auto; display: flex; gap: 10px; align-items: center; }
+  .enviar .resumo { flex: 1; font-size: 13px; color: var(--cinza); }
+  .btn-pri { background: var(--verde); color: #fff; border: 0; border-radius: 10px; padding: 14px 22px; font-weight: 700; font-size: 16px; }
+  .btn-pri:disabled { opacity: .6; }
+
+  /* Histórico */
+  .filtros { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; align-items: end; }
+  .filtros .acoes { display: flex; gap: 8px; }
+  .filtros .acoes button { flex: 1; min-height: 46px; }
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+  .chip { background: #f3f6f9; border: 1px solid var(--borda); border-radius: 999px; padding: 5px 12px; font-size: 13px; }
+  .chip b { font-size: 15px; }
+  .chip.ruim { background: var(--vermelho-claro); border-color: #f0b4b4; color: var(--vermelho); }
+  .chip.atencao { background: var(--amarelo-claro); border-color: #ecd98d; color: #6b4f00; }
+  .aviso-hist { font-size: 13px; color: var(--cinza); margin-top: 10px; }
+
+  .folha { background: #fff; border: 1px solid var(--borda); border-radius: 12px; padding: 12px; margin-bottom: 14px; }
+  .folha-cab { display: flex; align-items: center; gap: 12px; border-bottom: 2px solid #1c2733; padding-bottom: 6px; margin-bottom: 6px; }
+  .folha-cab svg { width: 34px; height: 34px; flex: none; }
+  .folha-cab .samu { font-weight: 900; line-height: 1; font-size: 13px; }
+  .folha-cab .samu span { display: block; font-size: 20px; }
+  .folha-cab h3 { margin: 0; font-size: 14px; flex: 1; text-align: center; }
+  .rolagem { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+  table.mapa { border-collapse: collapse; font-size: 11px; min-width: 100%; }
+  table.mapa th, table.mapa td { border: 1px solid #8a96a3; text-align: center; padding: 0; height: 19px; }
+  table.mapa th.itens, table.mapa td.nome { text-align: left; padding: 0 5px; white-space: nowrap; position: sticky; left: 0; background: #fff; z-index: 1; font-weight: 700; font-size: 10.5px; }
+  table.mapa thead th { background: #eef2f6; font-weight: 800; }
+  table.mapa thead th.itens { background: #55606c; color: #fff; text-align: center; }
+  table.mapa td.cel { min-width: 24px; font-weight: 800; font-size: 10px; cursor: pointer; }
+  table.mapa td.cel.C { color: var(--verde); }
+  table.mapa td.cel.NC { background: var(--vermelho-claro); color: var(--vermelho); }
+  table.mapa td.cel.falta { background: repeating-linear-gradient(45deg, #fff, #fff 3px, #fff1c2 3px, #fff1c2 6px); }
+  table.mapa th.hoje { background: #cfe0f5; }
+  table.mapa th.dn { cursor: pointer; }
+  table.mapa tfoot td { text-align: left; padding: 4px 6px; font-size: 10.5px; height: 28px; vertical-align: top; }
+  table.mapa tr.cond td { font-size: 9px; font-weight: 600; color: var(--cinza); height: 32px; writing-mode: vertical-rl; transform: rotate(180deg); white-space: nowrap; overflow: hidden; max-height: 60px; }
+  table.mapa tr.cond td.nome { writing-mode: horizontal-tb; transform: none; color: #1c2733; }
+
+  table.ocorr { width: 100%; border-collapse: collapse; font-size: 13px; }
+  table.ocorr th { background: #55606c; color: #fff; padding: 5px; font-size: 12px; }
+  table.ocorr th.titulo { background: #55606c; letter-spacing: .5px; }
+  table.ocorr td { border: 1px solid #8a96a3; padding: 6px 8px; vertical-align: top; }
+  table.ocorr td:first-child { width: 26%; }
+  table.ocorr .nc { color: var(--vermelho); font-weight: 700; }
+
+  /* Diálogo e aviso */
+  dialog { border: 0; border-radius: 14px; padding: 0; width: min(560px, 94vw); max-height: 88vh; }
+  dialog::backdrop { background: rgba(10, 25, 45, .55); }
+  .dlg-cab { background: var(--azul); color: #fff; padding: 12px 16px; display: flex; justify-content: space-between; align-items: center; position: sticky; top: 0; }
+  .dlg-cab h3 { margin: 0; font-size: 16px; }
+  .dlg-cab button { background: transparent; border: 0; color: #fff; font-size: 24px; line-height: 1; }
+  .dlg-corpo { padding: 14px 16px; }
+  .dlg-corpo dl { display: grid; grid-template-columns: auto 1fr; gap: 4px 12px; margin: 0 0 10px; font-size: 14px; }
+  .dlg-corpo dt { color: var(--cinza); }
+  .dlg-corpo dd { margin: 0; font-weight: 600; }
+  .lista-itens { list-style: none; padding: 0; margin: 0; font-size: 14px; }
+  .lista-itens li { display: flex; justify-content: space-between; gap: 10px; padding: 5px 0; border-bottom: 1px solid #edf1f5; }
+  .lista-itens li .s { font-weight: 800; }
+  .lista-itens li.NC { color: var(--vermelho); }
+  .lista-itens li.NC small { display: block; font-weight: 400; color: #7a2020; }
+  .lista-itens li.C .s { color: var(--verde); }
+  .dlg-rodape { display: flex; gap: 10px; justify-content: flex-end; padding: 12px 16px; border-top: 1px solid var(--borda); position: sticky; bottom: 0; background: #fff; }
+  .btn-cancelar { background: #eef2f6; border: 1px solid var(--borda); border-radius: 10px; padding: 12px 18px; font-weight: 600; }
+  .alerta { background: var(--amarelo-claro); border: 1px solid #ecd98d; border-radius: 8px; padding: 10px; font-size: 14px; margin-bottom: 10px; }
+  .alerta.ruim { background: var(--vermelho-claro); border-color: #f0b4b4; }
+  #toast { position: fixed; left: 50%; bottom: 90px; transform: translateX(-50%); background: #1c2733; color: #fff; padding: 12px 18px; border-radius: 10px; font-size: 15px; z-index: 50; max-width: 92vw; text-align: center; opacity: 0; pointer-events: none; transition: opacity .25s; }
+  #toast.on { opacity: 1; }
+
+  /* Horário fechado, liberações e administrador */
+  .fechado { text-align: center; padding: 26px 18px; }
+  .fechado .cadeado { font-size: 42px; }
+  .fechado h2 { font-size: 20px; }
+  .horarios { display: inline-flex; flex-direction: column; gap: 6px; background: var(--azul-claro); border-radius: 10px; padding: 12px 18px; margin: 4px 0 8px; }
+  .proxima { color: var(--cinza); }
+  .libs { text-align: left; background: #eaf6ee; border: 1px solid #b8e0c4; border-radius: 10px; padding: 12px; margin: 14px 0; }
+  .btn-lib { display: flex; justify-content: space-between; align-items: center; gap: 10px; width: 100%; margin-top: 8px; text-align: left;
+             background: #fff; border: 2px solid var(--verde); border-radius: 10px; padding: 12px; }
+  .btn-lib small { display: block; color: var(--cinza); margin-top: 2px; }
+  .btn-lib .ir { color: var(--verde); font-weight: 800; white-space: nowrap; }
+  .info-turno { display: flex; flex-wrap: wrap; gap: 6px 14px; align-items: center; background: var(--azul-claro); border-radius: 8px; padding: 10px 12px; margin-bottom: 12px; font-size: 15px; }
+  .info-turno span { color: var(--cinza); font-size: 14px; }
+  .info-turno .alerta-hora { color: #8a5a00; font-weight: 700; }
+  .info-turno .lib-ok { color: var(--verde); font-weight: 700; }
+  select:disabled { opacity: 1; background: #eef2f6; color: #1c2733; }
+  .lib-linha { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 10px 0; border-bottom: 1px solid #edf1f5; }
+  .lib-linha small { display: block; color: var(--cinza); }
+  #viewAdmin p { margin: 12px 0 0; }
+  /* Tela de senha de acesso */
+  body.bloqueado .topo, body.bloqueado main, body.bloqueado footer, body.bloqueado .enviar { display: none !important; }
+  .acesso { min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 20px; background: var(--azul); }
+  .acesso-caixa { background: #fff; border-radius: 16px; padding: 28px 22px; width: min(360px, 100%); text-align: center; box-shadow: 0 10px 30px rgba(0,0,0,.25); }
+  .acesso-caixa svg { width: 64px; height: 64px; }
+  .acesso-caixa h1 { margin: 8px 0 2px; font-size: 22px; color: var(--azul); }
+  .acesso-caixa .local { margin: 0 0 18px; color: var(--cinza); }
+  .acesso-caixa label.campo { text-align: left; }
+  .acesso-caixa .btn-pri { width: 100%; margin-top: 14px; }
+  .acesso-caixa .erro { color: var(--vermelho); font-weight: 600; min-height: 1.4em; margin: 10px 0 0; }
+  footer { text-align: center; font-size: 12px; color: var(--cinza); padding: 8px; }
+
+  @media (max-width: 520px) {
+    .marca small { display: none; }
+    nav button { padding: 8px 10px; }
+    .item-linha { align-items: flex-start; }
+    .opcoes button { width: 54px; }
+  }
+
+  /* Impressão: igual à folha de papel */
+  .so-impressao { display: none; }
+  @media print {
+    @page { size: A4 landscape; margin: 8mm; }
+    body { background: #fff; font-size: 11px; }
+    .topo, .enviar, #viewForm, .card.filtros-card, footer, #toast, dialog { display: none !important; }
+    main { padding: 0; max-width: none; }
+    .folha { border: 0; border-radius: 0; padding: 0; margin: 0; page-break-after: always; break-after: page; }
+    .folha:last-child { page-break-after: auto; break-after: auto; }
+    .rolagem { overflow: visible; padding-right: 2px; }
+    table.mapa { width: 100%; font-size: 7.5px; table-layout: fixed; }
+    table.mapa thead th.itens { width: 17%; }
+    table.mapa th.itens, table.mapa td.nome { overflow: hidden; text-overflow: ellipsis; font-size: 7.5px; padding: 0 3px; }
+    table.mapa th, table.mapa td { height: 14px; border-color: #000; border-width: .5px; }
+    table.mapa td.cel { min-width: 0; font-size: 6.5px; letter-spacing: -.3px; }
+    table.mapa tr.cond td { font-size: 6px; height: 36px; }
+    table.mapa tfoot td { font-size: 8px; }
+    table.mapa td.cel.falta { background: none; }
+    table.mapa th.hoje { background: #eef2f6; }
+    table.ocorr td { border-color: #000; }
+    * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  }
+</style>
+</head>
+<body class="bloqueado">
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <symbol id="estrela" viewBox="0 0 100 100">
+      <circle cx="50" cy="50" r="48" fill="#fff"/>
+      <g fill="#1f5fae">
+        <rect x="41" y="12" width="18" height="76" rx="2"/>
+        <rect x="41" y="12" width="18" height="76" rx="2" transform="rotate(60 50 50)"/>
+        <rect x="41" y="12" width="18" height="76" rx="2" transform="rotate(-60 50 50)"/>
+      </g>
+      <path d="M50 24 v52 M50 30 c-9 4 9 9 0 13 c-9 4 9 9 0 13 c-9 4 9 9 0 13" stroke="#fff" stroke-width="3.5" fill="none" stroke-linecap="round"/>
+    </symbol>
+  </defs>
+</svg>
+
+<div id="telaAcesso" class="acesso" hidden>
+  <form class="acesso-caixa" id="formAcesso">
+    <svg><use href="#estrela"/></svg>
+    <h1>Checklist Condutores</h1>
+    <p class="local">Iperó – SP</p>
+    <label class="campo"><span>Senha de acesso</span><input type="password" id="senhaAcesso" autocomplete="current-password"></label>
+    <button class="btn-pri" type="submit" id="btnAcesso">Entrar</button>
+    <p class="erro" id="erroAcesso"></p>
+  </form>
+</div>
+
+<header class="topo">
+  <div class="topo-in">
+    <div class="marca">
+      <svg><use href="#estrela"/></svg>
+      <div><b>Checklist Condutores</b><small>Iperó – SP</small></div>
+    </div>
+    <nav>
+      <button data-view="form" class="ativo">Preencher</button>
+      <button data-view="hist">Histórico</button>
+      <button data-view="admin" title="Área do administrador">Admin</button>
+    </nav>
+  </div>
+  <div id="faixa" class="faixa ok"></div>
+</header>
+
+<main>
+  <!-- ============ PREENCHER ============ -->
+  <section id="viewForm">
+    <!-- Mostrado quando está fora do horário -->
+    <div class="card fechado" id="telaFechada" hidden>
+      <div class="cadeado" aria-hidden="true">🔒</div>
+      <h2>Checklist fechado neste horário</h2>
+      <p>O checklist só pode ser preenchido:</p>
+      <div class="horarios" id="horarios"></div>
+      <p id="proximaAbertura" class="proxima"></p>
+      <div id="libsDisponiveis"></div>
+      <p class="legenda">Não conseguiu preencher no horário por alguma intercorrência? Peça ao administrador para liberar o horário para você.</p>
+      <button type="button" class="btn-sec" id="btnVerLibs">Verificar se há liberação para mim</button>
+    </div>
+
+    <div id="areaForm" hidden>
+      <div class="card">
+        <h2>Identificação</h2>
+        <div class="info-turno" id="infoTurno"></div>
+        <div class="grade">
+          <label class="campo"><span>Viatura (VTR)</span><select id="vtr"></select></label>
+          <label class="campo"><span>Condutor</span><select id="condutor"></select></label>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Itens para inspeção</h2>
+        <div class="barra-itens">
+          <div class="progresso">
+            <div class="txt" id="progTxt">0 de 0 itens marcados</div>
+            <div class="trilho"><div class="enchido" id="progBarra"></div></div>
+          </div>
+          <button type="button" class="btn-sec" id="btnTodosC">Marcar os restantes como C</button>
+        </div>
+        <div id="listaItens"></div>
+        <div class="legenda">Legenda: <b>C</b> – Conforme &nbsp; <b>NC</b> – Não conforme (descreva o problema)</div>
+      </div>
+
+      <div class="card">
+        <h2>Observações gerais / Intercorrência e resolução</h2>
+        <textarea id="observacoes" placeholder="Ex.: pneu dianteiro calibrado na base; sirene falhando, comunicado à coordenação..."></textarea>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ HISTÓRICO ============ -->
+  <section id="viewHist" hidden>
+    <div class="card filtros-card">
+      <div class="filtros">
+        <label class="campo"><span>Viatura</span><select id="hVtr"></select></label>
+        <label class="campo"><span>Mês</span><input type="month" id="hMes"></label>
+        <div class="acoes">
+          <button type="button" class="btn-sec" id="btnAtualizar">Atualizar</button>
+          <button type="button" class="btn-sec" id="btnImprimir">Imprimir / PDF</button>
+        </div>
+      </div>
+      <div class="chips" id="chips"></div>
+      <div class="aviso-hist" id="avisoHist"></div>
+    </div>
+    <div id="folhas"></div>
+  </section>
+
+  <!-- ============ ADMINISTRADOR ============ -->
+  <section id="viewAdmin" hidden>
+    <div class="card" id="admLogin">
+      <h2>Área do administrador</h2>
+      <p class="legenda">Aqui o administrador libera o preenchimento fora do horário quando houver alguma intercorrência.</p>
+      <div class="grade">
+        <label class="campo"><span>Senha do administrador</span><input type="password" id="admSenha" autocomplete="current-password"></label>
+      </div>
+      <p><button type="button" class="btn-pri" id="btnAdmEntrar">Entrar</button></p>
+    </div>
+
+    <div id="admPainel" hidden>
+      <div class="card">
+        <h2>Liberar horário para preencher</h2>
+        <div class="grade">
+          <label class="campo"><span>Viatura</span><select id="admVtr"></select></label>
+          <label class="campo"><span>Data do checklist</span><input type="date" id="admData"></label>
+          <label class="campo"><span>Turno</span>
+            <select id="admTurno"><option value="D">D · Dia (manhã)</option><option value="N">N · Noite</option></select></label>
+          <label class="campo"><span>Condutor</span><select id="admCondutor"></select></label>
+          <label class="campo"><span>Liberado por</span>
+            <select id="admValidade">
+              <option value="30">30 minutos</option>
+              <option value="60" selected>1 hora</option>
+              <option value="120">2 horas</option>
+              <option value="240">4 horas</option>
+              <option value="fim">Até o fim do dia (23h59)</option>
+            </select></label>
+        </div>
+        <label class="campo" style="margin-top:12px"><span>Motivo da liberação</span>
+          <input type="text" id="admMotivo" placeholder="Ex.: viatura em ocorrência no horário do checklist"></label>
+        <p><button type="button" class="btn-pri" id="btnLiberar">Liberar horário</button></p>
+      </div>
+      <div class="card">
+        <h2>Liberações ativas</h2>
+        <div id="admLista"></div>
+        <p><button type="button" class="btn-sec" id="btnAdmSair">Sair da área do administrador</button></p>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>Checklist Condutores · Iperó – SP</footer>
+
+<div class="enviar" id="barraEnviar" hidden>
+  <div class="enviar-in">
+    <div class="resumo" id="resumoEnvio"></div>
+    <button type="button" class="btn-pri" id="btnEnviar">Enviar checklist</button>
+  </div>
+</div>
+
+<dialog id="dlg">
+  <div class="dlg-cab"><h3 id="dlgTitulo"></h3><button type="button" data-fechar aria-label="Fechar">×</button></div>
+  <div class="dlg-corpo" id="dlgCorpo"></div>
+  <div class="dlg-rodape" id="dlgRodape"></div>
+</dialog>
+<div id="toast" role="status"></div>
+
+<script>
+/* =====================================================================
+   CONFIGURAÇÃO – é só mexer aqui
+   ===================================================================== */
+const CONFIG = {
+  // Cole entre as aspas a URL do Google Apps Script (veja o LEIA-ME).
+  // Enquanto estiver vazia, o checklist funciona só neste aparelho (modo de teste).
+  URL_PLANILHA: "https://script.google.com/macros/s/AKfycbwSaI60nHHQLnd4gxp-NSLFa7gal71QxUIS9gM5W5PflVqt_AzeNQshNJgUUCUrP_I/exec",
+
+  // Viaturas que aparecem para escolher. Para incluir outras: ["VTR01", "VTR02", "VTR03"]
+  VIATURAS: ["VTR01", "VTR02"],
+
+  // Condutores que aparecem para escolher.
+  CONDUTORES: ["Daviçon da Cruz", "Carlos Henrique", "Adilton da Silva", "Alexandre de Jesus"],
+
+  // Título da folha impressa (igual ao papel).
+  TITULO: "CHECK LIST - UNIDADE DE SUPORTE BÁSICO – CONDUTORES",
+
+  // Horários em que o checklist fica aberto (horário de Brasília).
+  // Se mudar aqui, mude igual no Codigo.gs (a planilha também confere o horário).
+  JANELAS: { D: ["07:30", "09:30"], N: ["19:30", "21:30"] },
+
+  // Minutos extras para quem já estava preenchendo terminar de enviar depois que o horário fecha.
+  TOLERANCIA_MIN: 15,
+
+  FUSO: "America/Sao_Paulo",
+};
+
+// Itens da folha de papel, na mesma ordem. O "id" nunca deve mudar depois que estiver em uso.
+const ITENS = [
+  ["avarias_latarias", "Avarias nas latarias"],
+  ["agua_radiador", "Água radiador"],
+  ["ar_condicionado", "Ar condicionado"],
+  ["bancos", "Bancos"],
+  ["bateria_veicular", "Bateria veicular"],
+  ["bateria_auxiliar", "Bateria auxiliar"],
+  ["documentos", "Documentos"],
+  ["buzina", "Buzina"],
+  ["chave_triangulo_macaco", "Chave de roda / triângulo / macaco"],
+  ["cinto_velcros", "Cinto de segurança / velcros"],
+  ["extintor", "Extintor de incêndio"],
+  ["farol_alto", "Farol alto"],
+  ["farol_baixo", "Farol baixo"],
+  ["freio_estacionamento", "Freio de estacionamento"],
+  ["freio_pe", "Freio de pé"],
+  ["giroflex", "Giroflex"],
+  ["sirene", "Sirene"],
+  ["limpador_parabrisas", "Limpador de para-brisas e palhetas"],
+  ["limpeza", "Limpeza externa e interna"],
+  ["luz_freio_placa", "Luz de freio / luz de placa"],
+  ["direcionais_alerta", "Luzes direcionais / pisca-alerta"],
+  ["combustivel", "Nível de combustível"],
+  ["oleo_motor", "Nível de óleo de motor"],
+  ["oleo_freio", "Nível de óleo de freio"],
+  ["faroletes", "Faroletes laterais e traseiros"],
+  ["portas_trancas", "Portas e trancas das portas"],
+  ["pressao_pneus", "Pressão dos pneus / estepe"],
+  ["estepe", "Estepe"],
+  ["reservatorio_limpador", "Reservatório de água do limpador"],
+  ["radio", "Sistema de rádio"],
+  ["retrovisores", "Retrovisores externos"],
+  ["vidros_eletricos", "Vidros e controles elétricos"],
+  ["maca", "Maca"],
+].map(([id, nome]) => ({ id, nome }));
+
+/* =====================================================================
+   Utilidades
+   ===================================================================== */
+const $ = (s) => document.querySelector(s);
+const MESES = ["JANEIRO","FEVEREIRO","MARÇO","ABRIL","MAIO","JUNHO","JULHO","AGOSTO","SETEMBRO","OUTUBRO","NOVEMBRO","DEZEMBRO"];
+const CHAVE_RASCUNHO = "ckl_cond_rascunho";
+const CHAVE_REGISTROS = "ckl_cond_registros";
+const CHAVE_CACHE = "ckl_cond_cache";
+const CHAVE_ULTIMO = "ckl_cond_ultimo";
+const CHAVE_LIBS_TESTE = "ckl_cond_liberacoes_teste";
+const SENHA_TESTE = "admin";   // senha do Admin, só vale no modo de teste (sem planilha)
+// Modo de teste: a senha de acesso é conferida aqui por este código (impressão digital da senha, não a senha).
+// Com a planilha ligada, quem confere a senha é a planilha (SENHA_ACESSO no Codigo.gs).
+const SENHA_ACESSO_TESTE_HASH = "03db2d19dd5c0cc5d33ab84fdea9b964c9112e72d04afa59668fcd619c27f5bb";
+const CHAVE_ACESSO_SESSAO = "ckl_cond_acesso";
+const CHAVE_ACESSO_OFFLINE = "ckl_cond_acesso_hash";
+const modoLocal = () => !CONFIG.URL_PLANILHA.trim();
+const NOME_TURNO = { D: "Dia", N: "Noite" };
+
+function esc(t) {
+  return String(t ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+}
+function pad(n) { return String(n).padStart(2, "0"); }
+function dataBR(iso) { const [a, m, d] = iso.split("-"); return `${d}/${m}/${a}`; }
+function lerJSON(chave, padrao) { try { return JSON.parse(localStorage.getItem(chave)) ?? padrao; } catch { return padrao; } }
+function gravarJSON(chave, valor) { try { localStorage.setItem(chave, JSON.stringify(valor)); } catch (e) { console.warn(e); } }
+function apagar(chave) { try { localStorage.removeItem(chave); } catch (e) { console.warn(e); } }
+function aviso(msg, ms = 3500) {
+  const t = $("#toast"); t.textContent = msg; t.classList.add("on");
+  clearTimeout(aviso._t); aviso._t = setTimeout(() => t.classList.remove("on"), ms);
+}
+function preencherSelect(sel, valores, vazio) {
+  sel.innerHTML = (vazio ? `<option value="">${esc(vazio)}</option>` : "") +
+    valores.map((v) => `<option value="${esc(v)}">${esc(v)}</option>`).join("");
+}
+function minutos(hhmm) { const [h, m] = hhmm.split(":").map(Number); return h * 60 + m; }
+function horaTxt(hhmm) { return hhmm.replace(":", "h"); }
+function somarDias(iso, n) {
+  const [a, m, d] = iso.split("-").map(Number);
+  return new Date(Date.UTC(a, m - 1, d + n)).toISOString().slice(0, 10);
+}
+
+/* =====================================================================
+   Relógio (sempre no horário de Brasília; usa a hora da planilha quando há internet,
+   para não depender do relógio do celular)
+   ===================================================================== */
+let diferencaRelogio = 0;
+const agora = () => new Date(Date.now() + diferencaRelogio);
+const formatoBR = new Intl.DateTimeFormat("en-CA", {
+  timeZone: CONFIG.FUSO, year: "numeric", month: "2-digit", day: "2-digit",
+  hour: "2-digit", minute: "2-digit", hourCycle: "h23",
+});
+function partesBR(d = agora()) {
+  const p = Object.fromEntries(formatoBR.formatToParts(d).map((x) => [x.type, x.value]));
+  return { data: `${p.year}-${p.month}-${p.day}`, min: Number(p.hour) * 60 + Number(p.minute), hora: `${p.hour}:${p.minute}` };
+}
+function horaBR(iso) {
+  const p = partesBR(new Date(iso));
+  return p.hora.replace(":", "h");
+}
+
+async function acertarRelogio() {
+  if (modoLocal()) {
+    // Só para testes: ?simular=2026-12-18T08:00 finge que é essa hora (horário de Brasília).
+    const sim = new URLSearchParams(location.search).get("simular");
+    if (sim) diferencaRelogio = Date.parse(sim + ":00-03:00") - Date.now();
+    return;
+  }
+  try {
+    const t0 = Date.now();
+    const json = await (await fetch(`${CONFIG.URL_PLANILHA}?acao=hora`)).json();
+    const t1 = Date.now();
+    if (json.ok) diferencaRelogio = json.agora - (t0 + t1) / 2;
+  } catch (e) { console.warn("Sem hora da planilha, usando a do aparelho", e); }
+}
+
+/* Situação do horário agora */
+function situacaoJanela() {
+  const { data, min } = partesBR();
+  for (const t of ["D", "N"]) {
+    const ini = minutos(CONFIG.JANELAS[t][0]), fim = minutos(CONFIG.JANELAS[t][1]);
+    if (min >= ini && min <= fim) return { estado: "aberto", data, turno: t };
+    if (min > fim && min <= fim + CONFIG.TOLERANCIA_MIN) return { estado: "tolerancia", data, turno: t };
+  }
+  let proxima;
+  if (min < minutos(CONFIG.JANELAS.D[0])) proxima = { data, turno: "D" };
+  else if (min < minutos(CONFIG.JANELAS.N[0])) proxima = { data, turno: "N" };
+  else proxima = { data: somarDias(data, 1), turno: "D" };
+  return { estado: "fechado", data, proxima };
+}
+function turnoComecou(data, t) {
+  const p = partesBR();
+  return data < p.data || (data === p.data && p.min >= minutos(CONFIG.JANELAS[t][0]));
+}
+function turnoEncerrado(data, t) {
+  const p = partesBR();
+  return data < p.data || (data === p.data && p.min > minutos(CONFIG.JANELAS[t][1]) + CONFIG.TOLERANCIA_MIN);
+}
+// Regra que a planilha também aplica ao receber um checklist.
+function dentroDoHorario(data, turno) {
+  const p = partesBR();
+  const ini = minutos(CONFIG.JANELAS[turno][0]), fim = minutos(CONFIG.JANELAS[turno][1]);
+  return data === p.data && p.min >= ini && p.min <= fim + CONFIG.TOLERANCIA_MIN;
+}
+function liberacaoServe(lib, reg) {
+  return lib && lib.situacao === "Ativa"
+    && agora().getTime() <= Date.parse(lib.validoAte) + CONFIG.TOLERANCIA_MIN * 60000
+    && lib.vtr === reg.vtr && lib.data === reg.data && lib.turno === reg.turno
+    && (!lib.condutor || lib.condutor === reg.condutor);
+}
+
+/* =====================================================================
+   Comunicação com a planilha (ou simulação local no modo de teste)
+   ===================================================================== */
+let senhaAcesso = sessionStorage.getItem(CHAVE_ACESSO_SESSAO) || "";
+
+async function postar(obj, senha = senhaAcesso) {
+  const resp = await fetch(CONFIG.URL_PLANILHA, { method: "POST", body: new URLSearchParams({ data: JSON.stringify({ ...obj, senhaAcesso: senha }) }) });
+  const json = await resp.json();
+  if (json.codigo === "SEM_ACESSO" && senha === senhaAcesso) {   // a senha foi trocada: pede de novo
+    sairDoSite("A senha de acesso mudou. Digite a nova senha.");
+    throw new Error(json.erro);
+  }
+  return json;
+}
+
+async function resumoSenha(senha) {
+  const b = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(senha));
+  return [...new Uint8Array(b)].map((x) => x.toString(16).padStart(2, "0")).join("");
+}
+
+const teste = {   // imita a planilha quando ainda não há URL configurada
+  libs() { return lerJSON(CHAVE_LIBS_TESTE, []); },
+  gravar(l) { gravarJSON(CHAVE_LIBS_TESTE, l); },
+  ativas() {
+    const t = agora().getTime();
+    return this.libs().filter((l) => l.situacao === "Ativa" && Date.parse(l.validoAte) > t);
+  },
+  admin(acao, d) {
+    if (d.senha !== SENHA_TESTE) return { ok: false, erro: "Senha incorreta." };
+    if (acao === "entrar") return { ok: true };
+    if (acao === "liberar") {
+      const lib = { id: "L" + Date.now(), criadaEm: agora().toISOString(), vtr: d.vtr, data: d.dataChecklist, turno: d.turno,
+        condutor: d.condutor || "", motivo: d.motivo || "", situacao: "Ativa",
+        validoAte: new Date(agora().getTime() + Number(d.minutos) * 60000).toISOString() };
+      this.gravar([lib, ...this.libs()]);
+      return { ok: true, liberacao: lib };
+    }
+    if (acao === "cancelar") {
+      this.gravar(this.libs().map((l) => (l.id === d.id ? { ...l, situacao: "Cancelada" } : l)));
+      return { ok: true };
+    }
+    return { ok: false, erro: "Ação desconhecida" };
+  },
+  salvar(reg) {
+    if (dentroDoHorario(reg.data, reg.turno)) return { ok: true };
+    const libs = this.libs();
+    const lib = libs.find((l) => l.id === reg.liberacaoId);
+    if (!liberacaoServe(lib, reg)) return { ok: false, codigo: "FORA_DO_HORARIO", erro: "Fora do horário e sem liberação válida." };
+    lib.situacao = "Usada"; lib.usadaEm = agora().toISOString(); lib.usadaPor = reg.condutor;
+    this.gravar(libs);
+    reg.liberacaoMotivo = lib.motivo;
+    return { ok: true };
+  },
+};
+
+async function buscarLiberacoes() {
+  if (modoLocal()) return teste.ativas();
+  const json = await postar({ acao: "liberacoes" });
+  if (!json.ok) throw new Error(json.erro);
+  return json.liberacoes;
+}
+async function acaoAdmin(acao, dados) {
+  if (modoLocal()) return teste.admin(acao, dados);
+  return postar({ acao, ...dados });
+}
+
+/* =====================================================================
+   Controle de acesso ao formulário
+   ===================================================================== */
+let sessao = null;   // { data, turno, origem: "janela" | "liberacao", lib }
+
+function sessaoValida(s) {
+  if (!s) return false;
+  if (s.origem === "janela") {
+    const j = situacaoJanela();
+    return (j.estado === "aberto" || j.estado === "tolerancia") && j.data === s.data && j.turno === s.turno;
+  }
+  return agora().getTime() <= Date.parse(s.lib.validoAte) + CONFIG.TOLERANCIA_MIN * 60000;
+}
+
+function avaliarAcesso() {
+  if (sessao && sessaoValida(sessao)) { mostrarInfoTurno(); return; }
+  if (sessao) { sessao = null; aviso("O horário para preencher este checklist terminou.", 6000); }
+  const j = situacaoJanela();
+  if (j.estado === "aberto") abrirSessao({ data: j.data, turno: j.turno, origem: "janela" });
+  else mostrarFechado(j);
+}
+
+function abrirSessao(s) {
+  sessao = s;
+  $("#telaFechada").hidden = true;
+  $("#areaForm").hidden = false;
+  atualizarVisibilidade();
+  carregarFormulario();
+}
+
+function mostrarFechado(j) {
+  $("#areaForm").hidden = true;
+  $("#telaFechada").hidden = false;
+  atualizarVisibilidade();
+  const J = CONFIG.JANELAS;
+  $("#horarios").innerHTML =
+    `<div><b>Manhã (D)</b> ${horaTxt(J.D[0])} às ${horaTxt(J.D[1])}</div><div><b>Noite (N)</b> ${horaTxt(J.N[0])} às ${horaTxt(J.N[1])}</div>`;
+  // Logo depois de fechar (tolerância), a próxima abertura é o turno seguinte.
+  const p = j.proxima || (j.turno === "D" ? { data: j.data, turno: "N" } : { data: somarDias(j.data, 1), turno: "D" });
+  const quando = p.data === partesBR().data ? "hoje" : `amanhã (${dataBR(p.data)})`;
+  $("#proximaAbertura").innerHTML = `Agora são <b>${partesBR().hora.replace(":", "h")}</b>. Próxima abertura: <b>${quando} às ${horaTxt(CONFIG.JANELAS[p.turno][0])}</b>.`;
+  verificarLiberacoes(false);
+}
+
+async function verificarLiberacoes(avisar) {
+  const caixa = $("#libsDisponiveis");
+  try {
+    const libs = await buscarLiberacoes();
+    if (!libs.length) {
+      caixa.innerHTML = "";
+      if (avisar) aviso("Nenhuma liberação ativa no momento.");
+      return;
+    }
+    caixa.innerHTML = `<div class="libs"><b>Horário liberado pelo administrador:</b>` + libs.map((l) => `
+      <button type="button" class="btn-lib" data-lib="${esc(l.id)}">
+        <span><b>${esc(l.vtr)} · ${dataBR(l.data)} · ${NOME_TURNO[l.turno]}</b>
+        <small>${l.condutor ? "Para " + esc(l.condutor) : "Para qualquer condutor"} · até ${horaBR(l.validoAte)}${l.motivo ? " · " + esc(l.motivo) : ""}</small></span>
+        <span class="ir">Preencher ›</span>
+      </button>`).join("") + `</div>`;
+    caixa.querySelectorAll("[data-lib]").forEach((b) => b.addEventListener("click", () => {
+      const lib = libs.find((l) => l.id === b.dataset.lib);
+      abrirSessao({ data: lib.data, turno: lib.turno, origem: "liberacao", lib });
+    }));
+  } catch (e) {
+    console.warn(e);
+    caixa.innerHTML = "";
+    if (avisar) aviso("Sem conexão para verificar liberações.");
+  }
+}
+
+function mostrarInfoTurno() {
+  if (!sessao) return;
+  const J = CONFIG.JANELAS[sessao.turno];
+  let txt = `<b>${dataBR(sessao.data)} · Turno ${sessao.turno} – ${NOME_TURNO[sessao.turno]}</b>`;
+  if (sessao.origem === "janela") {
+    const j = situacaoJanela();
+    txt += j.estado === "tolerancia"
+      ? `<span class="alerta-hora">O horário fechou às ${horaTxt(J[1])}. Envie agora: você tem só mais alguns minutos.</span>`
+      : `<span>Aberto até ${horaTxt(J[1])}</span>`;
+  } else {
+    txt += `<span class="lib-ok">Liberado pelo administrador até ${horaBR(sessao.lib.validoAte)}${sessao.lib.motivo ? " · " + esc(sessao.lib.motivo) : ""}</span>`;
+  }
+  $("#infoTurno").innerHTML = txt;
+}
+
+/* =====================================================================
+   Formulário
+   ===================================================================== */
+let estado = { respostas: {}, obsItens: {} };
+
+function montarFormulario() {
+  preencherSelect($("#vtr"), CONFIG.VIATURAS);
+  preencherSelect($("#condutor"), CONFIG.CONDUTORES, "Selecione seu nome");
+  $("#listaItens").innerHTML = ITENS.map((it, i) => `
+    <div class="item" id="item-${it.id}">
+      <div class="item-linha">
+        <div class="item-nome"><span class="num">${pad(i + 1)}</span><span>${esc(it.nome)}</span></div>
+        <div class="opcoes" role="group" aria-label="${esc(it.nome)}">
+          <button type="button" class="c" data-item="${it.id}" data-s="C" aria-label="Conforme">C</button>
+          <button type="button" class="nc" data-item="${it.id}" data-s="NC" aria-label="Não conforme">NC</button>
+        </div>
+      </div>
+      <div class="obs-nc" hidden>
+        <textarea data-obs="${it.id}" placeholder="Descreva o problema de “${esc(it.nome)}”"></textarea>
+      </div>
+    </div>`).join("");
+
+  $("#listaItens").addEventListener("click", (e) => {
+    const b = e.target.closest("button[data-item]");
+    if (!b) return;
+    const id = b.dataset.item;
+    if (estado.respostas[id] === b.dataset.s) delete estado.respostas[id];
+    else estado.respostas[id] = b.dataset.s;
+    atualizarItem(id);
+    if (estado.respostas[id] === "NC") $(`textarea[data-obs="${id}"]`).focus();
+    salvarRascunho();
+  });
+  $("#listaItens").addEventListener("input", (e) => {
+    const id = e.target.dataset.obs;
+    if (id) { estado.obsItens[id] = e.target.value; salvarRascunho(); }
+  });
+  ["vtr", "condutor"].forEach((id) => $("#" + id).addEventListener("change", salvarRascunho));
+  $("#observacoes").addEventListener("input", salvarRascunho);
+  $("#btnTodosC").addEventListener("click", () => {
+    ITENS.forEach((it) => { if (!estado.respostas[it.id]) estado.respostas[it.id] = "C"; atualizarItem(it.id); });
+    salvarRascunho();
+  });
+  $("#btnEnviar").addEventListener("click", revisarEnvio);
+}
+
+function atualizarItem(id) {
+  const s = estado.respostas[id];
+  const el = $("#item-" + id);
+  el.querySelector(".c").classList.toggle("marcado", s === "C");
+  el.querySelector(".nc").classList.toggle("marcado", s === "NC");
+  el.querySelector(".obs-nc").hidden = s !== "NC";
+  if (s) el.classList.remove("faltando");
+  atualizarProgresso();
+}
+function atualizarProgresso() {
+  const total = ITENS.length;
+  const feitos = ITENS.filter((it) => estado.respostas[it.id]).length;
+  const nc = ITENS.filter((it) => estado.respostas[it.id] === "NC").length;
+  $("#progTxt").textContent = `${feitos} de ${total} itens marcados` + (nc ? ` · ${nc} NC` : "");
+  $("#progBarra").style.width = (feitos / total * 100) + "%";
+  $("#resumoEnvio").innerHTML = feitos < total
+    ? `Faltam <b>${total - feitos}</b> itens`
+    : (nc ? `<b style="color:var(--vermelho)">${nc} não conforme(s)</b>` : `<b style="color:var(--verde)">Tudo conforme</b>`);
+}
+
+function salvarRascunho() {
+  if (!sessao) return;
+  gravarJSON(CHAVE_RASCUNHO, {
+    data: sessao.data, turno: sessao.turno, vtr: $("#vtr").value, condutor: $("#condutor").value,
+    observacoes: $("#observacoes").value, respostas: estado.respostas, obsItens: estado.obsItens,
+  });
+  gravarJSON(CHAVE_ULTIMO, { vtr: $("#vtr").value, condutor: $("#condutor").value });
+}
+
+function carregarFormulario() {
+  const r = lerJSON(CHAVE_RASCUNHO, null);
+  const ultimo = lerJSON(CHAVE_ULTIMO, {});
+  // O rascunho só é aproveitado se for da mesma data e turno.
+  const usar = r && r.data === sessao.data && r.turno === sessao.turno;
+  estado = { respostas: usar ? r.respostas || {} : {}, obsItens: usar ? r.obsItens || {} : {} };
+
+  const vtr = usar ? r.vtr : ultimo.vtr;
+  const cond = usar ? r.condutor : ultimo.condutor;
+  $("#vtr").value = CONFIG.VIATURAS.includes(vtr) ? vtr : CONFIG.VIATURAS[0];
+  $("#condutor").value = CONFIG.CONDUTORES.includes(cond) ? cond : "";
+  $("#vtr").disabled = false; $("#condutor").disabled = false;
+  if (sessao.origem === "liberacao") {   // a liberação vale para uma viatura (e, se escolhido, um condutor)
+    $("#vtr").value = sessao.lib.vtr; $("#vtr").disabled = true;
+    if (sessao.lib.condutor) { $("#condutor").value = sessao.lib.condutor; $("#condutor").disabled = true; }
+  }
+  $("#observacoes").value = usar ? r.observacoes || "" : "";
+  document.querySelectorAll("textarea[data-obs]").forEach((t) => { t.value = estado.obsItens[t.dataset.obs] || ""; });
+  ITENS.forEach((it) => atualizarItem(it.id));
+  document.querySelectorAll(".item.faltando").forEach((el) => el.classList.remove("faltando"));
+  mostrarInfoTurno();
+  if (usar && Object.keys(estado.respostas).length) aviso("Seu preenchimento anterior deste turno foi recuperado.");
+}
+
+function montarRegistro() {
+  const reg = {
+    id: `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
+    enviadoEm: agora().toISOString(),
+    vtr: $("#vtr").value,
+    data: sessao.data,
+    turno: sessao.turno,
+    condutor: $("#condutor").value,
+    observacoes: $("#observacoes").value.trim(),
+    itens: ITENS.map((it) => ({
+      id: it.id, nome: it.nome, s: estado.respostas[it.id],
+      obs: estado.respostas[it.id] === "NC" ? (estado.obsItens[it.id] || "").trim() : "",
+    })),
+  };
+  if (sessao.origem === "liberacao") reg.liberacaoId = sessao.lib.id;
+  return reg;
+}
+
+function revisarEnvio() {
+  if (!sessaoValida(sessao)) { avaliarAcesso(); return; }
+  const r = montarRegistro();
+  if (!r.condutor) { aviso("Selecione o nome do condutor."); $("#condutor").focus(); return; }
+
+  const semMarcar = r.itens.filter((i) => !i.s);
+  if (semMarcar.length) {
+    semMarcar.forEach((i) => $("#item-" + i.id).classList.add("faltando"));
+    $("#item-" + semMarcar[0].id).scrollIntoView({ behavior: "smooth", block: "center" });
+    aviso(`Faltam ${semMarcar.length} itens para marcar (destacados em amarelo).`);
+    return;
+  }
+  const ncSemDescricao = r.itens.filter((i) => i.s === "NC" && !i.obs);
+  if (ncSemDescricao.length) {
+    const t = $(`textarea[data-obs="${ncSemDescricao[0].id}"]`);
+    t.scrollIntoView({ behavior: "smooth", block: "center" }); t.focus();
+    aviso("Descreva o problema de cada item marcado como NC.");
+    return;
+  }
+
+  const ncs = r.itens.filter((i) => i.s === "NC");
+  const repetido = todosRegistrosConhecidos().find((x) => x.vtr === r.vtr && x.data === r.data && x.turno === r.turno && !x._recusado);
+  let corpo = `<dl>
+      <dt>Viatura</dt><dd>${esc(r.vtr)}</dd>
+      <dt>Data / turno</dt><dd>${dataBR(r.data)} · ${NOME_TURNO[r.turno]}</dd>
+      <dt>Condutor</dt><dd>${esc(r.condutor)}</dd>
+      <dt>Resultado</dt><dd>${ITENS.length - ncs.length} C · ${ncs.length} NC</dd>
+    </dl>`;
+  if (repetido) corpo = `<div class="alerta">Já existe checklist de <b>${esc(r.vtr)}</b> em ${dataBR(r.data)} (${NOME_TURNO[r.turno].toLowerCase()}), feito por <b>${esc(repetido.condutor)}</b>. Se enviar de novo, o histórico passa a mostrar este, o mais recente.</div>` + corpo;
+  if (ncs.length) corpo += `<div class="alerta ruim"><b>Não conformes:</b><ul class="lista-itens">${ncs.map((i) => `<li class="NC"><span>${esc(i.nome)}<small>${esc(i.obs)}</small></span><span class="s">NC</span></li>`).join("")}</ul></div>`;
+  abrirDialogo("Confirmar envio", corpo, [
+    ["Voltar", "btn-cancelar", fecharDialogo],
+    ["Confirmar e enviar", "btn-pri", () => { fecharDialogo(); confirmarEnvio(r); }],
+  ]);
+}
+
+async function confirmarEnvio(r) {
+  r.enviadoEm = agora().toISOString();
+  if (modoLocal()) {
+    const res = teste.salvar(r);
+    if (!res.ok) { aviso("Não foi possível salvar: o horário para preencher terminou. Peça liberação ao administrador.", 7000); avaliarAcesso(); return; }
+    gravarJSON(CHAVE_REGISTROS, [{ ...r, _enviado: true }, ...lerJSON(CHAVE_REGISTROS, [])]);
+    aviso("Checklist salvo neste aparelho (modo de teste).");
+  } else {
+    gravarJSON(CHAVE_REGISTROS, [{ ...r, _enviado: false }, ...lerJSON(CHAVE_REGISTROS, [])]);
+    $("#btnEnviar").disabled = true; $("#btnEnviar").textContent = "Enviando...";
+    await sincronizar();
+    $("#btnEnviar").disabled = false; $("#btnEnviar").textContent = "Enviar checklist";
+    const meu = lerJSON(CHAVE_REGISTROS, []).find((x) => x.id === r.id);
+    if (meu?._recusado) { aviso("A planilha recusou: o horário para preencher terminou. Peça liberação ao administrador.", 8000); avaliarAcesso(); return; }
+    aviso(meu?._enviado ? "Checklist enviado e salvo na planilha!" : "Sem internet agora: o checklist ficou guardado e será enviado sozinho assim que houver conexão.", 6000);
+  }
+  apagar(CHAVE_RASCUNHO);
+  if (sessao.origem === "liberacao") sessao = null;   // a liberação vale para um envio só
+  window.scrollTo(0, 0);
+  irPara("hist", { vtr: r.vtr, mes: r.data.slice(0, 7) });
+}
+
+/* =====================================================================
+   Envio pendente e leitura do histórico
+   ===================================================================== */
+let sincronizando = false;
+async function sincronizar() {
+  if (modoLocal() || sincronizando || !senhaAcesso) { atualizarFaixa(); return; }
+  sincronizando = true;
+  const locais = lerJSON(CHAVE_REGISTROS, []);
+  for (const reg of locais.filter((x) => !x._enviado && !x._recusado)) {
+    try {
+      const { _enviado, _recusado, ...dados } = reg;
+      const json = await postar({ acao: "salvar", registro: dados });
+      if (json.ok) reg._enviado = true;
+      else if (json.codigo === "FORA_DO_HORARIO") reg._recusado = json.erro || "Fora do horário";
+      else throw new Error(json.erro || "falha");
+      gravarJSON(CHAVE_REGISTROS, locais);
+    } catch (e) {
+      console.warn("Não enviado ainda:", e);
+      break;
+    }
+  }
+  const pendentes = locais.filter((x) => !x._enviado && !x._recusado);
+  const outros = locais.filter((x) => x._enviado || x._recusado).slice(0, 200);
+  gravarJSON(CHAVE_REGISTROS, [...pendentes, ...outros]);
+  sincronizando = false;
+  atualizarFaixa();
+}
+
+async function buscarMes(vtr, mes) {
+  if (modoLocal()) return { registros: [], deCache: false };
+  const cache = lerJSON(CHAVE_CACHE, {});
+  const chave = `${vtr}|${mes}`;
+  try {
+    const json = await postar({ acao: "listar", vtr, mes });
+    if (!json.ok) throw new Error(json.erro);
+    cache[chave] = { registros: json.registros, em: Date.now() };
+    gravarJSON(CHAVE_CACHE, cache);
+    return { registros: json.registros, deCache: false };
+  } catch (e) {
+    console.warn(e);
+    return { registros: cache[chave]?.registros || [], deCache: true, em: cache[chave]?.em };
+  }
+}
+
+function todosRegistrosConhecidos() {
+  const cache = lerJSON(CHAVE_CACHE, {});
+  const deCache = Object.values(cache).flatMap((c) => c.registros || []);
+  return [...lerJSON(CHAVE_REGISTROS, []), ...deCache];
+}
+
+function atualizarFaixa() {
+  const f = $("#faixa");
+  const pend = lerJSON(CHAVE_REGISTROS, []).filter((x) => !x._enviado && !x._recusado).length;
+  if (modoLocal()) {
+    f.className = "faixa local";
+    f.textContent = "Modo de teste: os checklists ficam salvos só neste aparelho (planilha ainda não configurada).";
+  } else if (pend) {
+    f.className = "faixa pendente";
+    f.textContent = `${pend} checklist(s) aguardando internet para enviar. Não apague os dados do navegador.`;
+  } else {
+    f.className = "faixa ok"; f.textContent = "";
+  }
+}
+
+/* =====================================================================
+   Histórico (mapa do mês, igual à folha de papel)
+   ===================================================================== */
+let registrosDoMes = [];
+
+async function carregarHistorico() {
+  const vtr = $("#hVtr").value, mes = $("#hMes").value;
+  if (!mes) return;
+  const minhaVez = ++carregarHistorico.vez;
+  $("#folhas").innerHTML = `<div class="card">Carregando...</div>`;
+  const remoto = await buscarMes(vtr, mes);
+  if (minhaVez !== carregarHistorico.vez) return;   // o usuário já pediu outro mês/VTR
+  const locais = lerJSON(CHAVE_REGISTROS, []).filter((x) => x.vtr === vtr && x.data.startsWith(mes) && !x._recusado);
+  const porId = new Map();
+  [...remoto.registros, ...locais].forEach((x) => porId.set(x.id, { ...porId.get(x.id), ...x }));
+  registrosDoMes = [...porId.values()];
+
+  let msg = "";
+  if (modoLocal()) msg = "Mostrando só o que foi preenchido neste aparelho (modo de teste).";
+  else if (remoto.deCache) msg = remoto.em
+    ? `Sem conexão com a planilha. Mostrando a última cópia baixada (${new Date(remoto.em).toLocaleString("pt-BR")}).`
+    : "Sem conexão com a planilha. Mostrando só o que está neste aparelho.";
+  $("#avisoHist").textContent = msg;
+  desenharHistorico(vtr, mes);
+}
+carregarHistorico.vez = 0;
+
+function escolhido(data, turno) {
+  // Se houver mais de um checklist no mesmo turno, vale o mais recente.
+  const lista = registrosDoMes.filter((r) => r.data === data && r.turno === turno)
+    .sort((a, b) => b.enviadoEm.localeCompare(a.enviadoEm));
+  return { reg: lista[0], todos: lista };
+}
+
+function cabecalhoFolha(vtr, mes) {
+  const [a, m] = mes.split("-").map(Number);
+  return `<div class="folha-cab">
+      <svg><use href="#estrela"/></svg>
+      <div class="samu">SAMU<span>192</span></div>
+      <h3>${esc(CONFIG.TITULO)} ${esc(vtr.toUpperCase())} / ${MESES[m - 1]} ${a}</h3>
+    </div>`;
+}
+
+function desenharHistorico(vtr, mes) {
+  const [a, m] = mes.split("-").map(Number);
+  const diasNoMes = new Date(a, m, 0).getDate();
+  const hoje = partesBR().data;
+
+  let feitos = 0, comNC = 0, faltando = 0;
+  const mapa = {};
+  for (let d = 1; d <= diasNoMes; d++) {
+    const data = `${mes}-${pad(d)}`;
+    for (const t of ["D", "N"]) {
+      const { reg } = escolhido(data, t);
+      mapa[data + t] = reg;
+      if (reg) { feitos++; if (reg.itens.some((i) => i.s === "NC")) comNC++; }
+      else if (turnoEncerrado(data, t)) faltando++;
+    }
+  }
+  $("#chips").innerHTML = `
+    <span class="chip"><b>${feitos}</b> checklists feitos</span>
+    <span class="chip ${comNC ? "ruim" : ""}"><b>${comNC}</b> com não conformidade</span>
+    <span class="chip ${faltando ? "atencao" : ""}"><b>${faltando}</b> turnos sem checklist</span>`;
+
+  let cab1 = `<th class="itens" rowspan="2">ITENS PARA INSPEÇÃO</th>`, cab2 = "", cond = `<td class="nome">CONDUTOR</td>`;
+  for (let d = 1; d <= diasNoMes; d++) {
+    const data = `${mes}-${pad(d)}`;
+    cab1 += `<th colspan="2" class="${data === hoje ? "hoje" : ""}">${d}</th>`;
+    for (const t of ["D", "N"]) {
+      cab2 += `<th class="dn" data-dia="${data}" data-t="${t}" title="Ver checklist">${t}</th>`;
+      const r = mapa[data + t];
+      cond += `<td title="${esc(r?.condutor || "")}">${esc(primeiroNome(r?.condutor))}</td>`;
+    }
+  }
+  const linhas = ITENS.map((it) => {
+    let tds = `<td class="nome">${esc(it.nome.toUpperCase())}</td>`;
+    for (let d = 1; d <= diasNoMes; d++) {
+      const data = `${mes}-${pad(d)}`;
+      for (const t of ["D", "N"]) {
+        const r = mapa[data + t];
+        const s = r?.itens.find((x) => x.id === it.id)?.s || "";
+        const cls = s ? s : (!r && turnoEncerrado(data, t) ? "falta" : "");
+        tds += `<td class="cel ${cls}" data-dia="${data}" data-t="${t}">${s}</td>`;
+      }
+    }
+    return `<tr>${tds}</tr>`;
+  }).join("");
+
+  // Folha de ocorrências (3ª folha do papel)
+  const ocorr = registrosDoMes
+    .filter((r) => r.observacoes || r.liberacaoId || r.itens.some((i) => i.s === "NC"))
+    .sort((a, b) => (a.data + a.turno + a.enviadoEm).localeCompare(b.data + b.turno + b.enviadoEm));
+  const linhasOcorr = ocorr.length ? ocorr.map((r) => {
+    const partes = r.itens.filter((i) => i.s === "NC").map((i) => `<span class="nc">NC – ${esc(i.nome)}:</span> ${esc(i.obs)}`);
+    if (r.observacoes) partes.push(esc(r.observacoes));
+    if (r.liberacaoId) partes.push(`<i>Preenchido fora do horário com liberação do administrador${r.liberacaoMotivo ? ": " + esc(r.liberacaoMotivo) : ""}.</i>`);
+    return `<tr><td><b>${dataBR(r.data)} · ${NOME_TURNO[r.turno]}</b><br>${esc(r.condutor)}</td><td>${partes.join("<br>")}</td></tr>`;
+  }).join("") : `<tr><td colspan="2" style="text-align:center;color:var(--cinza)">Nenhuma ocorrência registrada neste mês.</td></tr>`;
+
+  $("#folhas").innerHTML = `
+    <div class="folha">${cabecalhoFolha(vtr, mes)}
+      <div class="rolagem"><table class="mapa">
+        <thead><tr>${cab1}</tr><tr>${cab2}</tr></thead>
+        <tbody>${linhas}<tr class="cond">${cond}</tr></tbody>
+        <tfoot><tr><td><b>LEGENDA:</b> C – CONFORME &nbsp; NC – NÃO CONFORME</td><td colspan="${diasNoMes * 2}"><b>OBSERVAÇÕES:</b> ${ocorr.length ? `${ocorr.length} registro(s) com ocorrência – ver folha “Observações gerais e ocorrências”.` : ""}</td></tr></tfoot>
+      </table></div></div>
+    <div class="folha">${cabecalhoFolha(vtr, mes)}
+      <table class="ocorr">
+        <thead><tr><th class="titulo" colspan="2">OBSERVAÇÕES GERAIS E OCORRÊNCIAS</th></tr>
+        <tr><th>DATA E CONDUTOR</th><th>INTERCORRÊNCIA E RESOLUÇÃO</th></tr></thead>
+        <tbody>${linhasOcorr}</tbody>
+      </table></div>`;
+}
+
+function primeiroNome(n) { return (n || "").trim().split(/\s+/)[0] || ""; }
+
+function abrirDetalhe(data, turno) {
+  const { reg, todos } = escolhido(data, turno);
+  const titulo = `${$("#hVtr").value} · ${dataBR(data)} · ${NOME_TURNO[turno]}`;
+  if (!reg) {
+    abrirDialogo(titulo, `<p>Nenhum checklist registrado neste turno.</p>`, [["Fechar", "btn-cancelar", fecharDialogo]]);
+    return;
+  }
+  const ncs = reg.itens.filter((i) => i.s === "NC");
+  let corpo = `<dl>
+      <dt>Condutor</dt><dd>${esc(reg.condutor)}</dd>
+      <dt>Enviado em</dt><dd>${new Date(reg.enviadoEm).toLocaleString("pt-BR", { timeZone: CONFIG.FUSO })}</dd>
+      <dt>Resultado</dt><dd>${reg.itens.length - ncs.length} C · ${ncs.length} NC</dd>
+    </dl>`;
+  if (todos.length > 1) corpo = `<div class="alerta">Este turno tem ${todos.length} envios. Mostrando o mais recente. Anteriores: ${todos.slice(1).map((x) => `${esc(x.condutor)} (${new Date(x.enviadoEm).toLocaleString("pt-BR", { timeZone: CONFIG.FUSO })})`).join("; ")}.</div>` + corpo;
+  if (reg.liberacaoId) corpo += `<div class="alerta">Preenchido fora do horário, com liberação do administrador${reg.liberacaoMotivo ? `. Motivo: ${esc(reg.liberacaoMotivo)}` : ""}.</div>`;
+  if (reg.observacoes) corpo += `<div class="alerta"><b>Observações:</b> ${esc(reg.observacoes)}</div>`;
+  corpo += `<ul class="lista-itens">${reg.itens.map((i) =>
+    `<li class="${i.s}"><span>${esc(i.nome)}${i.obs ? `<small>${esc(i.obs)}</small>` : ""}</span><span class="s">${i.s}</span></li>`).join("")}</ul>`;
+  abrirDialogo(titulo, corpo, [["Fechar", "btn-cancelar", fecharDialogo]]);
+}
+
+/* =====================================================================
+   Área do administrador
+   ===================================================================== */
+let senhaAdmin = sessionStorage.getItem("ckl_cond_adm") || "";
+
+function montarAdmin() {
+  preencherSelect($("#admVtr"), CONFIG.VIATURAS);
+  preencherSelect($("#admCondutor"), CONFIG.CONDUTORES, "Qualquer condutor");
+  $("#btnAdmEntrar").addEventListener("click", entrarAdmin);
+  $("#admSenha").addEventListener("keydown", (e) => { if (e.key === "Enter") entrarAdmin(); });
+  $("#btnAdmSair").addEventListener("click", () => {
+    senhaAdmin = ""; sessionStorage.removeItem("ckl_cond_adm"); mostrarAdmin();
+  });
+  $("#btnLiberar").addEventListener("click", liberarHorario);
+  $("#admLista").addEventListener("click", async (e) => {
+    const b = e.target.closest("[data-cancelar]");
+    if (!b) return;
+    b.disabled = true;
+    try {
+      const res = await acaoAdmin("cancelar", { senha: senhaAdmin, id: b.dataset.cancelar });
+      if (!res.ok) throw new Error(res.erro);
+      aviso("Liberação cancelada.");
+    } catch (err) { aviso("Não foi possível cancelar: " + err.message); }
+    listarLiberacoesAdmin();
+  });
+}
+
+function mostrarAdmin() {
+  const logado = !!senhaAdmin;
+  $("#admLogin").hidden = logado;
+  $("#admPainel").hidden = !logado;
+  if (logado) {
+    $("#admData").max = partesBR().data;
+    if (!$("#admData").value) {
+      // Sugere o último turno que já fechou.
+      const hoje = partesBR();
+      if (hoje.min > minutos(CONFIG.JANELAS.N[1])) { $("#admData").value = hoje.data; $("#admTurno").value = "N"; }
+      else if (hoje.min > minutos(CONFIG.JANELAS.D[1])) { $("#admData").value = hoje.data; $("#admTurno").value = "D"; }
+      else { $("#admData").value = somarDias(hoje.data, -1); $("#admTurno").value = "N"; }
+    }
+    listarLiberacoesAdmin();
+  } else {
+    $("#admSenha").value = "";
+  }
+}
+
+async function entrarAdmin() {
+  const senha = $("#admSenha").value;
+  if (!senha) { aviso("Digite a senha."); return; }
+  try {
+    const res = await acaoAdmin("entrar", { senha });
+    if (!res.ok) { aviso(res.erro || "Senha incorreta."); return; }
+    senhaAdmin = senha; sessionStorage.setItem("ckl_cond_adm", senha);
+    mostrarAdmin();
+  } catch (e) { aviso("Sem conexão com a planilha."); }
+}
+
+async function liberarHorario() {
+  const dados = {
+    senha: senhaAdmin,
+    vtr: $("#admVtr").value,
+    dataChecklist: $("#admData").value,
+    turno: $("#admTurno").value,
+    condutor: $("#admCondutor").value,
+    motivo: $("#admMotivo").value.trim(),
+  };
+  if (!dados.dataChecklist) { aviso("Escolha a data do checklist."); return; }
+  if (!dados.motivo) { aviso("Escreva o motivo da liberação."); $("#admMotivo").focus(); return; }
+  const v = $("#admValidade").value;
+  dados.minutos = v === "fim" ? Math.max(5, 24 * 60 - 1 - partesBR().min) : Number(v);
+  $("#btnLiberar").disabled = true;
+  try {
+    const res = await acaoAdmin("liberar", dados);
+    if (!res.ok) throw new Error(res.erro);
+    aviso(`Liberado: ${dados.vtr} · ${dataBR(dados.dataChecklist)} · ${NOME_TURNO[dados.turno]} até ${horaBR(res.liberacao.validoAte)}.`, 6000);
+    $("#admMotivo").value = "";
+  } catch (e) { aviso("Não foi possível liberar: " + e.message, 6000); }
+  $("#btnLiberar").disabled = false;
+  listarLiberacoesAdmin();
+}
+
+async function listarLiberacoesAdmin() {
+  const caixa = $("#admLista");
+  try {
+    const libs = await buscarLiberacoes();
+    caixa.innerHTML = libs.length ? libs.map((l) => `
+      <div class="lib-linha">
+        <div><b>${esc(l.vtr)} · ${dataBR(l.data)} · ${NOME_TURNO[l.turno]}</b>
+          <small>${l.condutor ? esc(l.condutor) : "Qualquer condutor"} · até ${horaBR(l.validoAte)}${l.motivo ? " · " + esc(l.motivo) : ""}</small></div>
+        <button type="button" class="btn-cancelar" data-cancelar="${esc(l.id)}">Cancelar</button>
+      </div>`).join("") : `<p class="legenda">Nenhuma liberação ativa.</p>`;
+  } catch (e) {
+    caixa.innerHTML = `<p class="legenda">Sem conexão com a planilha.</p>`;
+  }
+}
+
+/* =====================================================================
+   Diálogo, navegação e início
+   ===================================================================== */
+function abrirDialogo(titulo, corpoHTML, botoes) {
+  $("#dlgTitulo").textContent = titulo;
+  $("#dlgCorpo").innerHTML = corpoHTML;
+  const rod = $("#dlgRodape"); rod.innerHTML = "";
+  botoes.forEach(([txt, cls, fn]) => {
+    const b = document.createElement("button"); b.type = "button"; b.className = cls; b.textContent = txt; b.onclick = fn; rod.appendChild(b);
+  });
+  $("#dlg").showModal();
+}
+function fecharDialogo() { $("#dlg").close(); }
+
+let telaAtual = "form";
+function atualizarVisibilidade() {
+  $("#barraEnviar").hidden = !(telaAtual === "form" && sessao);
+}
+
+function irPara(view, opcoes = {}) {
+  telaAtual = view;
+  document.querySelectorAll("nav button").forEach((b) => b.classList.toggle("ativo", b.dataset.view === view));
+  $("#viewForm").hidden = view !== "form";
+  $("#viewHist").hidden = view !== "hist";
+  $("#viewAdmin").hidden = view !== "admin";
+  document.body.classList.toggle("modo-hist", view === "hist");
+  atualizarVisibilidade();
+  if (view === "form") avaliarAcesso();
+  if (view === "hist") {
+    if (opcoes.vtr) $("#hVtr").value = opcoes.vtr;
+    if (opcoes.mes) $("#hMes").value = opcoes.mes;
+    carregarHistorico();
+  }
+  if (view === "admin") mostrarAdmin();
+}
+
+/* =====================================================================
+   Senha de acesso ao site
+   ===================================================================== */
+function sairDoSite(msg) {
+  senhaAcesso = "";
+  sessionStorage.removeItem(CHAVE_ACESSO_SESSAO);
+  pedirAcesso(msg);
+}
+
+function pedirAcesso(msg = "") {
+  document.body.classList.add("bloqueado");
+  $("#telaAcesso").hidden = false;
+  $("#erroAcesso").textContent = msg;
+  $("#senhaAcesso").value = "";
+  $("#senhaAcesso").focus();
+}
+
+async function entrarNoSite(e) {
+  e.preventDefault();
+  const senha = $("#senhaAcesso").value;
+  if (!senha) { $("#erroAcesso").textContent = "Digite a senha."; return; }
+  $("#btnAcesso").disabled = true; $("#erroAcesso").textContent = "";
+  let certa = false;
+  const resumo = await resumoSenha(senha);
+  if (modoLocal()) {
+    certa = resumo === SENHA_ACESSO_TESTE_HASH;
+  } else {
+    try {
+      const res = await postar({ acao: "acesso" }, senha);
+      certa = !!res.ok;
+      if (certa) gravarJSON(CHAVE_ACESSO_OFFLINE, resumo);   // permite entrar depois mesmo sem internet
+    } catch (err) {
+      // Sem internet: aceita se for a mesma senha que já entrou neste aparelho antes.
+      const conhecido = lerJSON(CHAVE_ACESSO_OFFLINE, "");
+      if (conhecido && conhecido === resumo) certa = true;
+      else { $("#erroAcesso").textContent = "Sem internet para conferir a senha."; $("#btnAcesso").disabled = false; return; }
+    }
+  }
+  $("#btnAcesso").disabled = false;
+  if (!certa) { $("#erroAcesso").textContent = "Senha incorreta."; $("#senhaAcesso").select(); return; }
+  senhaAcesso = senha;
+  sessionStorage.setItem(CHAVE_ACESSO_SESSAO, senha);
+  liberarSite();
+}
+
+function liberarSite() {
+  $("#telaAcesso").hidden = true;
+  document.body.classList.remove("bloqueado");
+  if (!liberarSite.feito) { liberarSite.feito = true; iniciar(); }
+  else { irPara(telaAtual); sincronizar(); }
+}
+
+async function iniciar() {
+  montarFormulario();
+  montarAdmin();
+  preencherSelect($("#hVtr"), CONFIG.VIATURAS);
+
+  document.querySelectorAll("nav button").forEach((b) => b.addEventListener("click", () => irPara(b.dataset.view)));
+  $("#hVtr").addEventListener("change", carregarHistorico);
+  $("#hMes").addEventListener("change", carregarHistorico);
+  $("#btnAtualizar").addEventListener("click", carregarHistorico);
+  $("#btnImprimir").addEventListener("click", () => window.print());
+  $("#btnVerLibs").addEventListener("click", () => verificarLiberacoes(true));
+  $("#folhas").addEventListener("click", (e) => {
+    const c = e.target.closest("[data-dia]");
+    if (c) abrirDetalhe(c.dataset.dia, c.dataset.t);
+  });
+  $("#dlg").addEventListener("click", (e) => { if (e.target.matches("[data-fechar]") || e.target === $("#dlg")) fecharDialogo(); });
+
+  atualizarFaixa();
+  await acertarRelogio();
+  $("#hMes").value = partesBR().data.slice(0, 7);
+  irPara("form");
+
+  // Confere o horário a cada 20 segundos (abre e fecha o checklist sozinho).
+  setInterval(() => { if (telaAtual === "form") avaliarAcesso(); }, 20000);
+  window.addEventListener("online", sincronizar);
+  setInterval(() => { if (lerJSON(CHAVE_REGISTROS, []).some((x) => !x._enviado && !x._recusado)) sincronizar(); }, 60000);
+  sincronizar();
+}
+$("#formAcesso").addEventListener("submit", entrarNoSite);
+if (senhaAcesso) liberarSite(); else pedirAcesso();
+</script>
+</body>
+</html>
